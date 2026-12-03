@@ -1,6 +1,6 @@
 # PROJECT_STATUS — ValeFill By Akyz
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-03
 
 ## Resumen honesto
 
@@ -25,6 +25,8 @@ Lo que **no** se ha hecho: instalar y probar el APK en un teléfono. La aparienc
 | Coordenadas relativas a la imagen + modo Calibrar (tocar/ajustar, copiar/pegar JSON, restablecer) | Implementado; posiciones por defecto medidas sobre la plantilla real y revisadas en una maqueta; no probado en dispositivo |
 | Borrador automático y recuperación al reabrir (IndexedDB; guarda también al pasar a segundo plano) | Implementado; no probado en dispositivo |
 | Historial: guardar, editar, duplicar, eliminar; «Nuevo» conserva el comprobante anterior | Implementado; no probado en dispositivo |
+| Captura del correo (opcional, una): subir desde galería/cámara, vista previa, cambiar/quitar, se guarda con el comprobante | Implementado; no probado en dispositivo |
+| PDF de 2 páginas (captura primero, vale después) y diálogo para renombrar el PDF antes de exportar/compartir | Implementado; no probado en dispositivo |
 | Exportar PNG / JPEG / PDF | Implementado; no probado en ejecución |
 | Compartir desde Android (Capacitor Share) y descargar | Implementado; no probado en dispositivo |
 | Funcionamiento sin conexión (assets empaquetados en el APK, sin fuentes ni CDNs externos) | Por diseño; no probado en dispositivo |
@@ -54,6 +56,7 @@ NO verificado:
 - **Descargar en Android** intenta escribir en `Documentos/ValeFill/`; si el sistema lo impide, abre el menú de compartir (desde donde se puede guardar). Comportamiento por versión de Android sin confirmar.
 - El `$` ya viene impreso en la plantilla, por eso `dollarPrefix` está desactivado por defecto.
 - **Fecha**: se dibuja como un solo texto `dd/mm/aaaa`. Si el vale tiene casillas separadas de día/mes/año, habría que dividir el campo.
-- **PDF**: una página A4 con la imagen ajustada y centrada (orientación según proporción de la plantilla).
+- **Captura del correo**: se guarda como JPEG (lado máximo 3000 px) dentro del comprobante. En PNG/JPEG no se incluye (solo en PDF). Una captura muy larga se ajusta entera a la hoja A4 conservando proporción, por lo que puede quedar con letra pequeña; no se divide en varias páginas.
+- **PDF sin captura**: una página A4 con la imagen ajustada y centrada (orientación según proporción de la plantilla).
 - El tamaño máximo del canvas de exportación es de 3200 px por lado (la imagen se reduce proporcionalmente si es mayor); la vista previa usa 2400 px.
 - Los íconos se generan con `@capacitor/assets` en CI; si ese paso falla, el APK usa el ícono por defecto.

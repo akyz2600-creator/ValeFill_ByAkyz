@@ -1,7 +1,10 @@
+import { useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import type { VoucherData } from '../types';
 import type { Issue } from '../lib/validate';
 import { newRow, todayISO } from '../lib/defaults';
 import { formatMonto, parseMonto } from '../lib/money';
+import { fileToCapture } from '../lib/image';
 import { Icon } from './Icon';
 
 interface Props {
@@ -26,6 +29,25 @@ function Msgs({ issues, field }: { issues: Issue[]; field: string }) {
 }
 
 export function FormPanel({ data, issues, warnings, onChange }: Props) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [capBusy, setCapBusy] = useState(false);
+  const [capError, setCapError] = useState('');
+
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCapBusy(true);
+    setCapError('');
+    try {
+      onChange({ capturaCorreo: await fileToCapture(file) });
+    } catch (err) {
+      setCapError(err instanceof Error ? err.message : 'No se pudo cargar la imagen.');
+    } finally {
+      setCapBusy(false);
+    }
+  };
+
   const updateRow = (id: string, patch: Partial<{ cuenta: string; nombre: string; importe: string }>) => {
     onChange({ cargos: data.cargos.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
   };
@@ -53,6 +75,39 @@ export function FormPanel({ data, issues, warnings, onChange }: Props) {
           ))}
         </div>
       )}
+
+      <section className="card">
+        <h2>Captura del correo (opcional)</h2>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="visually-hidden"
+          tabIndex={-1}
+          onChange={onFile}
+        />
+        {data.capturaCorreo ? (
+          <div className="capture">
+            <img src={data.capturaCorreo} alt="Captura del correo" />
+            <div className="capture-actions">
+              <button type="button" className="btn secondary" disabled={capBusy} onClick={() => fileRef.current?.click()}>
+                {capBusy ? 'Cargando…' : 'Cambiar'}
+              </button>
+              <button type="button" className="btn danger" disabled={capBusy} onClick={() => onChange({ capturaCorreo: undefined })}>
+                <Icon name="trash" /> Quitar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="btn secondary block" disabled={capBusy} onClick={() => fileRef.current?.click()}>
+            <Icon name="plus" /> {capBusy ? 'Cargando…' : 'Subir captura de pantalla'}
+          </button>
+        )}
+        <p className="muted small-text">
+          Si la subes, será la primera página del PDF y el vale llenado la segunda.
+        </p>
+        {capError && <p className="msg error">{capError}</p>}
+      </section>
 
       <section className="card">
         <h2>Encabezado</h2>

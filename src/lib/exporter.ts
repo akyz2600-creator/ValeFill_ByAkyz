@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { jsPDF } from 'jspdf';
+import { loadImage } from './image';
 
 export type ExportFormat = 'png' | 'jpeg' | 'pdf';
 
@@ -30,7 +31,52 @@ function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality?: number)
   });
 }
 
-export async function buildExport(canvas: HTMLCanvasElement, format: ExportFormat, baseName: string): Promise<ExportFile> {
+type Orientation = 'landscape' | 'portrait';
+
+function orientationOf(w: number, h: number): Orientation {
+  return w >= h ? 'landscape' : 'portrait';
+}
+
+/** Coloca una imagen centrada en la página actual (A4, con margen), conservando proporciones. */
+function placeImage(pdf: jsPDF, dataUrl: string, imgW: number, imgH: number, orientation: Orientation): void {
+  // Dimensiones A4 calculadas aquí (mm) para no depender del tamaño de página que reporte jsPDF.
+  const pageW = orientation === 'landscape' ? 297 : 210;
+  const pageH = orientation === 'landscape' ? 210 : 297;
+  const margin = 8;
+  const maxW = pageW - margin * 2;
+  const maxH = pageH - margin * 2;
+  const ratio = imgW / imgH;
+  let w = maxW;
+  let h = w / ratio;
+  if (h > maxH) {
+    h = maxH;
+    w = h * ratio;
+  }
+  pdf.addImage(dataUrl, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+}
+
+/** PDF: si hay captura del correo va en la página 1; el vale llenado va después. */
+async function buildPdf(canvas: HTMLCanvasElement, captura?: string | null): Promise<Blob> {
+  const valeOrientation = orientationOf(canvas.width, canvas.height);
+  const first = captura ? await loadImage(captura) : null;
+  const firstOrientation = first
+    ? orientationOf(first.naturalWidth || first.width, first.naturalHeight || first.height)
+    : valeOrientation;
+  const pdf = new jsPDF({ orientation: firstOrientation, unit: 'mm', format: 'a4', compress: true });
+  if (first && captura) {
+    placeImage(pdf, captura, first.naturalWidth || first.width, first.naturalHeight || first.height, firstOrientation);
+    pdf.addPage('a4', valeOrientation);
+  }
+  placeImage(pdf, canvas.toDataURL('image/jpeg', 0.95), canvas.width, canvas.height, valeOrientation);
+  return pdf.output('blob');
+}
+
+export async function buildExport(
+  canvas: HTMLCanvasElement,
+  format: ExportFormat,
+  baseName: string,
+  captura?: string | null,
+): Promise<ExportFile> {
   const name = `${baseName}.${EXT[format]}`;
   if (format === 'png') {
     return { blob: await canvasToBlob(canvas, MIME.png), mime: MIME.png, name };
@@ -38,26 +84,7 @@ export async function buildExport(canvas: HTMLCanvasElement, format: ExportForma
   if (format === 'jpeg') {
     return { blob: await canvasToBlob(canvas, MIME.jpeg, 0.95), mime: MIME.jpeg, name };
   }
-  // PDF: una página A4 con la imagen ajustada (conservando proporciones).
-  const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
-  const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true });
-  const pageW = pdf.internal.pageSize.getWidth();
-  const pageH = pdf.internal.pageSize.getHeight();
-  const margin = 8;
-  const maxW = pageW - margin * 2;
-  const maxH = pageH - margin * 2;
-  const ratio = canvas.width / canvas.height;
-  let w = maxW;
-  let h = w / ratio;
-  if (h > maxH) {
-    h = maxH;
-    w = h * ratio;
-  }
-  const x = (pageW - w) / 2;
-  const y = (pageH - h) / 2;
-  pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, w, h);
-  const blob = pdf.output('blob');
-  return { blob, mime: MIME.pdf, name };
+  return { blob: await buildPdf(canvas, captura), mime: MIME.pdf, name };
 }
 
 function blobToBase64(blob: Blob): Promise<string> {

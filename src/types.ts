@@ -16,6 +16,8 @@ export interface VoucherData {
   fecha: string;
   autorizadoPor: string;
   recibidoPor: string;
+  /** Captura del correo (opcional): JPEG como data URL. Va como primera página del PDF. */
+  capturaCorreo?: string;
 }
 
 export interface VoucherRecord {

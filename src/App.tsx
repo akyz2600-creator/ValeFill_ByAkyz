@@ -8,11 +8,13 @@ import { deleteVoucher, getMeta, listVouchers, putVoucher, setMeta } from './lib
 import { drawVoucher } from './lib/render';
 import { buildExport, downloadFile, shareFile } from './lib/exporter';
 import type { ExportFormat } from './lib/exporter';
+import { sanitizeFileName } from './lib/filename';
 import { useTemplate } from './hooks/useTemplate';
 import { FormPanel } from './components/FormPanel';
 import { PreviewPanel } from './components/PreviewPanel';
 import { HistoryPanel } from './components/HistoryPanel';
 import { CalibratePanel } from './components/CalibratePanel';
+import { RenameDialog } from './components/RenameDialog';
 import { Icon } from './components/Icon';
 import type { IconName } from './components/Icon';
 
@@ -35,6 +37,7 @@ export default function App() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [format, setFormat] = useState<ExportFormat>('png');
   const [busy, setBusy] = useState(false);
+  const [renameFor, setRenameFor] = useState<'download' | 'share' | null>(null);
 
   const lastSaved = useRef('');
   const noticeTimer = useRef<number | undefined>(undefined);
@@ -220,7 +223,8 @@ export default function App() {
     }
   };
 
-  const handleExport = async (action: 'download' | 'share') => {
+  /** Valida y, si el formato es PDF, pide el nombre del archivo antes de exportar. */
+  const handleExport = (action: 'download' | 'share') => {
     if (!img) {
       notify('error', tplError ?? 'La plantilla aún no está cargada.');
       return;
@@ -231,11 +235,20 @@ export default function App() {
       setView('form');
       return;
     }
+    if (format === 'pdf') {
+      setRenameFor(action);
+      return;
+    }
+    void runExport(action, fileBase(data));
+  };
+
+  const runExport = async (action: 'download' | 'share', baseName: string) => {
+    if (!img) return;
     setBusy(true);
     try {
       const canvas = document.createElement('canvas');
       drawVoucher(canvas, img, data, layout, { maxSide: 3200 });
-      const file = await buildExport(canvas, format, fileBase(data));
+      const file = await buildExport(canvas, format, baseName, format === 'pdf' ? data.capturaCorreo : null);
       const msg = action === 'share' ? await shareFile(file) : await downloadFile(file);
       try {
         await saveToHistory();
@@ -249,6 +262,12 @@ export default function App() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const confirmRename = (name: string) => {
+    const action = renameFor;
+    setRenameFor(null);
+    if (action) void runExport(action, sanitizeFileName(name, fileBase(data)));
   };
 
   const showWorkspace = view === 'form' || view === 'preview';
@@ -329,6 +348,12 @@ export default function App() {
                       <Icon name="share" /> Compartir
                     </button>
                   </div>
+                  {format === 'pdf' && data.capturaCorreo && (
+                    <p className="muted small-text">PDF de 2 páginas: 1) captura del correo, 2) vale llenado.</p>
+                  )}
+                  {format !== 'pdf' && data.capturaCorreo && (
+                    <p className="muted small-text">La captura del correo solo se incluye al exportar en PDF.</p>
+                  )}
                   <p className="muted small-text">Al exportar, el comprobante también se guarda en el historial.</p>
                 </section>
               </div>
@@ -350,6 +375,16 @@ export default function App() {
           <CalibratePanel img={img} error={tplError} data={data} layout={layout} onLayout={setLayout} notify={notify} />
         )}
       </main>
+
+      {renameFor && (
+        <RenameDialog
+          defaultName={fileBase(data)}
+          ext="pdf"
+          confirmLabel={renameFor === 'share' ? 'Compartir' : 'Exportar'}
+          onConfirm={confirmRename}
+          onCancel={() => setRenameFor(null)}
+        />
+      )}
 
       <nav className="bottomnav" aria-label="Secciones">
         {NAV.map((n) => (

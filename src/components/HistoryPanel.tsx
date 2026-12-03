@@ -44,6 +44,7 @@ export function HistoryPanel({ items, editingId, onEdit, onDuplicate, onDelete }
             <p className="hist-concept">{rec.data.concepto.trim() || 'Sin concepto'}</p>
             <p className="muted small-text">
               Modificado {fmtStamp(rec.updatedAt)}
+              {rec.data.capturaCorreo ? ' · con captura' : ''}
               {rec.id === editingId ? ' · en edición' : ''}
             </p>
             <div className="hist-actions">

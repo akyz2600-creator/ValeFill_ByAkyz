@@ -86,6 +86,7 @@ export function applyPatch(prev: VoucherData, patch: Partial<VoucherData>): Vouc
 
 export function isBlank(d: VoucherData): boolean {
   return (
+    !d.capturaCorreo &&
     !d.importeNumero.trim() &&
     !d.importeLetra.trim() &&
     !d.concepto.trim() &&

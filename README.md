@@ -13,6 +13,8 @@ Aplicación Android para rellenar automáticamente el **vale azul de COMPROBANTE
 - Validación de campos y cantidades (importe válido, suma de filas vs. importe, fecha, etc.).
 - Borrador guardado automáticamente y recuperado al reabrir la app.
 - Historial en IndexedDB: guardar, editar, duplicar y eliminar. «Nuevo» guarda antes el comprobante en curso, así no se pierde nada.
+- **Captura del correo (opcional):** sube una captura de pantalla (galería o cámara); al exportar en **PDF** va como página 1 y el vale llenado como página 2. Se guarda con el comprobante en el historial.
+- Al exportar en **PDF** se pide el nombre del archivo (editable antes de guardar o compartir).
 - Exportar a **PNG, JPEG y PDF**; descargar o **compartir** con el menú nativo de Android.
 - Modo **Calibrar** para colocar cada campo sobre la plantilla real.
 
