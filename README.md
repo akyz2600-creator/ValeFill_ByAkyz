@@ -44,6 +44,10 @@ Para dejarlos fijos en el código: **Copiar ajustes (JSON)** y pega el resultado
 
 El workflow [`.github/workflows/android.yml`](.github/workflows/android.yml) se ejecuta en cada push a `main`/`master`, en pull requests y manualmente (*Actions → Build Android APK → Run workflow*). Pasos: instala dependencias → pruebas → typecheck → compila React → genera/sincroniza el proyecto Android con Capacitor → `assembleDebug` → publica el artefacto.
 
+**Forma más fácil:** abre la sección **Releases** del repositorio (release `apk-latest`) y descarga `ValeFill-debug.apk` directamente desde el teléfono; no requiere iniciar sesión.
+
+Alternativa con artefactos:
+
 1. Entra a la pestaña **Actions** del repositorio y abre la última ejecución.
 2. En **Artifacts** descarga `ValeFill-debug-apk` (contiene `app-debug.apk`).
 3. Copia el APK al teléfono y ábrelo (permite «instalar apps de origen desconocido» si Android lo pide).

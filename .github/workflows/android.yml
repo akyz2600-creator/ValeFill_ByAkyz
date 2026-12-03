@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # necesario para publicar el APK como Release
 
 jobs:
   build-apk:
@@ -80,3 +80,15 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publicar APK en Releases (enlace directo de descarga)
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ValeFill-debug.apk
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest ValeFill-debug.apk \
+            --title "ValeFill APK (debug) - ${GITHUB_SHA::7}" \
+            --notes "APK debug instalable generado automaticamente desde el commit ${GITHUB_SHA}. Descarga ValeFill-debug.apk y abrelo en Android." \
+            --target "$GITHUB_SHA"
