@@ -66,7 +66,7 @@ test('datos de ejemplo: dibuja todos los campos sin avisos con el layout por def
   assert.equal(res.width, 1600);
   assert.equal(res.height, 800);
   const textos = calls.map((c) => c.text);
-  assert.ok(textos.includes('$ 12,345.67'));
+  assert.ok(textos.includes('12,345.67'), 'el \$ ya viene impreso en la plantilla');
   assert.ok(textos.includes('Papelería'));
   assert.ok(textos.includes('8,000.00'));
   assert.ok(textos.some((t) => /^\d\d\/\d\d\/\d{4}$/.test(t)), 'fecha dd/mm/aaaa');
@@ -135,12 +135,13 @@ test('texto que cabe en 2 líneas se ajusta sin avisar', () => {
 
 test('símbolo $ configurable y alineación derecha del importe', () => {
   const v = sampleVoucher();
-  const sin = mergeLayout({ dollarPrefix: false });
+  const con = mergeLayout({ dollarPrefix: true });
   const { canvas, calls } = fakeCanvas();
-  drawVoucher(canvas, IMG, v, sin);
-  const imp = calls.find((c) => c.text === '12,345.67');
-  assert.ok(imp, 'sin $');
-  assert.equal(imp?.align, 'right');
+  drawVoucher(canvas, IMG, v, con);
+  assert.ok(calls.some((c) => c.text === '$ 12,345.67'), 'con \$ activado');
+  const r = fakeCanvas();
+  drawVoucher(r.canvas, IMG, v, DEFAULT_LAYOUT);
+  assert.equal(r.calls.find((c) => c.text === '12,345.67')?.align, 'right');
 });
 
 test('mergeLayout completa ajustes parciales o antiguos', () => {

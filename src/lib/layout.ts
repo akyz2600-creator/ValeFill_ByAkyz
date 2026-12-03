@@ -2,10 +2,9 @@
 // TODAS las coordenadas son relativas a la imagen (0..1 del ancho / alto), por lo que no
 // dependen de la resolución de pantalla. Los tamaños de letra son fracción del ALTO de la imagen.
 //
-// IMPORTANTE: estos valores por defecto son PROVISIONALES (se definieron sin ver la imagen
-// real). Usa la pestaña «Calibrar» de la app para ajustarlos sobre public/vale-azul.jpg;
-// los ajustes se guardan en el dispositivo. Para dejarlos fijos para todos, copia el JSON
-// desde «Calibrar» y pégalo en DEFAULT_LAYOUT.
+// Usa la pestaña «Calibrar» de la app para afinarlos sobre public/vale-azul.jpg; los ajustes
+// se guardan en el dispositivo. Para dejarlos fijos, copia el JSON desde «Calibrar» y pégalo
+// en DEFAULT_LAYOUT.
 
 export type Align = 'left' | 'center' | 'right';
 
@@ -83,29 +82,31 @@ export const COL_LABELS: Record<ColKey, string> = {
   importe: 'Importe',
 };
 
+// Medidas tomadas sobre public/vale-azul.jpg (4096 x 3184 px). Si cambias la plantilla, recalibra en la pestaña «Calibrar».
 export const DEFAULT_LAYOUT: LayoutConfig = {
-  version: 1,
+  version: 2,
   minSize: 0.016,
-  dollarPrefix: true,
+  // La plantilla ya trae el «$» impreso junto a la casilla del importe.
+  dollarPrefix: false,
   fields: {
-    importeNumero: { x: 0.68, y: 0.08, w: 0.27, h: 0.08, align: 'right', size: 0.05, maxLines: 1 },
-    importeLetra: { x: 0.1, y: 0.2, w: 0.85, h: 0.09, align: 'left', size: 0.04, maxLines: 2 },
-    concepto: { x: 0.1, y: 0.31, w: 0.85, h: 0.15, align: 'left', size: 0.04, maxLines: 3 },
-    fecha: { x: 0.08, y: 0.88, w: 0.2, h: 0.06, align: 'center', size: 0.04, maxLines: 1 },
-    autorizadoPor: { x: 0.36, y: 0.88, w: 0.27, h: 0.06, align: 'center', size: 0.04, maxLines: 1 },
-    recibidoPor: { x: 0.67, y: 0.88, w: 0.27, h: 0.06, align: 'center', size: 0.04, maxLines: 1 },
+    importeNumero: { x: 0.752, y: 0.072, w: 0.19, h: 0.076, align: 'right', size: 0.048, maxLines: 1 },
+    importeLetra: { x: 0.055, y: 0.182, w: 0.89, h: 0.05, align: 'left', size: 0.026, maxLines: 2 },
+    concepto: { x: 0.04, y: 0.336, w: 0.92, h: 0.137, align: 'left', size: 0.027, maxLines: 3 },
+    fecha: { x: 0.146, y: 0.8244, w: 0.25, h: 0.054, align: 'center', size: 0.032, maxLines: 1 },
+    autorizadoPor: { x: 0.4075, y: 0.8244, w: 0.2625, h: 0.054, align: 'center', size: 0.032, maxLines: 1 },
+    recibidoPor: { x: 0.6775, y: 0.8244, w: 0.28, h: 0.054, align: 'center', size: 0.032, maxLines: 1 },
   },
   table: {
-    x: 0.08,
-    y: 0.55,
-    w: 0.86,
-    h: 0.24,
-    maxRowH: 0.08,
-    size: 0.04,
+    x: 0.04,
+    y: 0.584,
+    w: 0.92,
+    h: 0.178,
+    maxRowH: 0.0592,
+    size: 0.032,
     cols: {
-      cuenta: { x: 0.08, w: 0.24, align: 'left' },
-      nombre: { x: 0.34, w: 0.4, align: 'left' },
-      importe: { x: 0.76, w: 0.18, align: 'right' },
+      cuenta: { x: 0.045, w: 0.19, align: 'left' },
+      nombre: { x: 0.26, w: 0.47, align: 'left' },
+      importe: { x: 0.765, w: 0.18, align: 'right' },
     },
   },
 };

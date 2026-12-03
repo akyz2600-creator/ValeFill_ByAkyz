@@ -2,7 +2,7 @@
 
 Aplicación Android para rellenar automáticamente el **vale azul de COMPROBANTE DE GASTOS** sobre la imagen original del formato. Todo ocurre en el dispositivo: sin servidores, sin cuentas, sin publicidad y con funcionamiento sin conexión.
 
-> **Estado y limitaciones reales:** consulta [`PROJECT_STATUS.md`](PROJECT_STATUS.md). Importante: falta agregar la plantilla `public/vale-azul.jpg` y calibrar las posiciones sobre ella (ver más abajo).
+> **Estado y limitaciones reales:** consulta [`PROJECT_STATUS.md`](PROJECT_STATUS.md). La plantilla ya está en `public/vale-azul.jpg`; el APK aún debe confirmarse en la primera ejecución del workflow.
 
 ## Qué hace
 
@@ -20,9 +20,9 @@ Aplicación Android para rellenar automáticamente el **vale azul de COMPROBANTE
 
 React + TypeScript + Vite · Capacitor 6 (Android) · HTML Canvas · IndexedDB · jsPDF · GitHub Actions.
 
-## 1. Agregar la plantilla (obligatorio)
+## 1. Plantilla
 
-Copia la imagen original del vale a:
+La imagen original del vale está en:
 
 ```
 public/vale-azul.jpg
@@ -32,13 +32,13 @@ No se modifica ni se rediseña: la app dibuja los textos encima, conservando pro
 
 ## 2. Calibrar las posiciones
 
-Las posiciones por defecto (`src/lib/layout.ts`) son **provisionales** porque se definieron sin ver la imagen real. Abre la pestaña **Calibrar**:
+Las posiciones por defecto (`src/lib/layout.ts`) se midieron sobre la plantilla incluida. Si algún texto no cae exacto en tu teléfono, o cambias la imagen, abre la pestaña **Calibrar**:
 
 1. Elige un campo (o el área / columnas de «Cárguese a»).
 2. Toca la vista previa para mover su esquina superior izquierda y afina con los controles (posición, tamaño, líneas, alineación).
 3. Los ajustes se guardan en el dispositivo. Todas las coordenadas son **relativas a la imagen** (0–1), independientes de la resolución de pantalla.
 
-Para dejarlos fijos en el código: **Copiar ajustes (JSON)** y pega el resultado en `DEFAULT_LAYOUT` (`src/lib/layout.ts`). Si la plantilla ya trae impreso el símbolo `$`, desactiva «Dibujar el símbolo $».
+Para dejarlos fijos en el código: **Copiar ajustes (JSON)** y pega el resultado en `DEFAULT_LAYOUT` (`src/lib/layout.ts`). La plantilla incluida ya trae impreso el `$`, por lo que «Dibujar el símbolo $» viene desactivado.
 
 ## 3. Obtener el APK (GitHub Actions)
 
@@ -75,7 +75,7 @@ npm run android:debug    # build + cap sync + gradlew assembleDebug
 ## Estructura
 
 ```
-public/vale-azul.jpg      Plantilla original (la debes agregar)
+public/vale-azul.jpg      Plantilla original
 assets/                   Íconos fuente (capacitor-assets)
 src/lib/money.ts          Parseo, formato y conversión a letras (MXN)
 src/lib/layout.ts         Posiciones relativas por defecto + mezcla de ajustes
