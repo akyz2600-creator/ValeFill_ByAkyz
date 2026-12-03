@@ -43,8 +43,6 @@ jobs:
         run: npm test
 
       - name: Verificar tipos (TypeScript)
-        # No bloquea el APK: el error queda como anotación visible. Quita continue-on-error cuando esté en verde.
-        continue-on-error: true
         run: npm run typecheck
 
       - name: Compilar la app web (Vite)
